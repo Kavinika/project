@@ -7,23 +7,16 @@ LOG_FILE="test.log"
 # 2. Print the final counts in the END block
 # 3. Stores the final failure count in a variable to the shell
 
-FAIL_COUNT=$(awk '
-        /PASS$/ {passes++}
-        /FAIL$/ {fails++}
-        END {
-            printf "Passed: %d\n", passes;
-            printf "Failed: %d\n", fails;
-            # Print the final failure count to standard output so the shell can capture it
-            print fails > "/dev/stderr";
-         
-            }
-' "$LOG_FILE" 2>/dev/null)
+PASS=$(grep -i -c "PASS" "$LOG_FILE")
+FAIL=$(grep -i -c "FAIL" "$LOG_FILE")
 
-# Chefck the FAIL_COUNT variable captured by the shell script
-if [ "$FAIL_COUNT" -gt 0 ]; then
-    echo "--- ANALYSIS FAILED: There are $FAIL_COUNT failures. ---" >&2
+echo "Passed: $PASS"
+echo "Failed: $FAIL"
+
+if [ "$FAIL" -gt 0 ]; then
+    echo "--- ANALYSIS FAILED: $FAIL tests failed ---"
     exit 1
 else
-    echo "--- ANALYSIS SUCCESSFUL: All tests passed. ---"
+    echo "___ ANALYSIS SUCCESSFUL: All tests passed ___"
     exit 0
 fi
